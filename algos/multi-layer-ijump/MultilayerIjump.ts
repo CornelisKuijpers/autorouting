@@ -347,13 +347,6 @@ export class MultilayerIjump extends GeneralizedAstarAutorouter {
           dir.dl === forwardDir.dl * -1
         ) {
           return false
-        } else if (
-          dir.dx === forwardDir.dx &&
-          dir.dy === forwardDir.dy &&
-          dir.dl === forwardDir.dl &&
-          node.parent?.obstacleHit
-        ) {
-          return false
         }
         return true
       })
@@ -475,6 +468,9 @@ export class MultilayerIjump extends GeneralizedAstarAutorouter {
         overcomeDistance !== null &&
         overcomeDistance < travelDir.wallDistance
       ) {
+        // Only emit a neighbor at the overcome point — also emitting
+        // far-wall neighbors here produced wild, out-of-the-way detours
+        // in the solved trace (tscircuit/autorouting#92).
         for (const { margin, enterCost, travelCostFactor } of this
           .marginsWithCosts) {
           if (
@@ -487,26 +483,6 @@ export class MultilayerIjump extends GeneralizedAstarAutorouter {
               enterMarginCost: enterCost,
               travelMarginCostFactor: travelCostFactor,
             })
-          }
-        }
-        if (travelDir.wallDistance === Infinity) {
-          travelDirs3.push({
-            ...travelDir,
-            travelDistance: goalDistAlongTravelDir,
-            enterMarginCost: 0,
-            travelMarginCostFactor: 1,
-          })
-        } else if (travelDir.wallDistance > this.largestMargin) {
-          for (const { margin, enterCost, travelCostFactor } of this
-            .marginsWithCosts) {
-            if (travelDir.wallDistance > this.largestMargin + margin) {
-              travelDirs3.push({
-                ...travelDir,
-                travelDistance: travelDir.wallDistance - margin,
-                enterMarginCost: enterCost,
-                travelMarginCostFactor: travelCostFactor,
-              })
-            }
           }
         }
       } else if (travelDir.wallDistance !== Infinity) {
